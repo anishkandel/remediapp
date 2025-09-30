@@ -1,0 +1,10 @@
+[
+  {"pair":["Amoxicillin","Ibuprofen"],"severity":"moderate","note":"Monitor GI upset; may increase renal risk if dehydrated."},
+  {"pair":["Aspirin","Warfarin"],"severity":"major","note":"Significant bleeding risk. Use only with supervision."},
+  {"pair":["Warfarin","Ibuprofen"],"severity":"major","note":"Bleeding risk increased. Prefer acetaminophen."},
+  {"pair":["Aspirin","Ibuprofen"],"severity":"moderate","note":"May reduce aspirin cardioprotection; ↑ GI risk."},
+  {"pair":["Simvastatin","Gemfibrozil"],"severity":"major","note":"High risk of myopathy/rhabdomyolysis. Avoid."},
+  {"pair":["Omeprazole","Clopidogrel"],"severity":"moderate","note":"May reduce clopidogrel activation; consider alternative PPI."},
+  {"pair":["Lisinopril","Ibuprofen"],"severity":"moderate","note":"May blunt antihypertensive effect; monitor BP/renal."},
+  {"pair":["Hydrochlorothiazide","Lisinopril"],"severity":"minor","note":"Additive hypotension initially; monitor BP."}
+]
