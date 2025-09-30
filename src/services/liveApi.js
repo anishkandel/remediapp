@@ -2,16 +2,19 @@ import axios from "axios";
 
 const BASE = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || "";
 const MODE = (import.meta.env.VITE_API_MODE || "legacy").toLowerCase(); // "legacy" | "contract"
+console.log("API Mode:", MODE);
+console.log("Base URL:", BASE);
+
 
 // Map endpoints based on mode
 const PATHS = MODE === "legacy"
   ? {
       signup: "/create_user",
       login: "/get_user",
-      listMeds: "/api/get_medication",
-      upsertMed: "/api/update_medication", 
-      deleteUser: "/api/delete_user",
-      checkInteractions: "/api/interactions"
+      listMeds: "/get_medication",     // expects ?userId=...
+      upsertMed: "/update_medication", // use action: "create" | "update" | "delete"
+      deleteUser: "/delete_user",
+      checkInteractions: "/interactions"
       // no dedicated interactions endpoint provided yet; keep in-frontend checker for now
     }
   : {
@@ -58,7 +61,7 @@ function unwrap(err) {
 export async function signup({ name, email, password, phone }) {
   try {
     if (MODE === "legacy") {
-      const { data } = await client.post(PATHS.signup, { 
+      const { data } = await client.post(PATHS.signup, {
         Name: name,
         Email: email,
         Hash: password,
@@ -74,6 +77,7 @@ export async function signup({ name, email, password, phone }) {
     }
   } catch (e) { unwrap(e); }
 }
+
 
 export async function login({ email, password }) {
   try {
