@@ -82,7 +82,10 @@ export async function signup({ name, email, password, phone }) {
 export async function login({ email, password }) {
   try {
     if (MODE === "legacy") {
-      const { data } = await client.post(PATHS.login, { email, password });
+      const { data } = await client.post(PATHS.login, {
+        Email: email,
+        Hash: password
+      });
       return {
         user: data.user || { id: data.id, name: data.name, email, phone: data.phone },
         token: data.token || "mock-token",
@@ -93,6 +96,7 @@ export async function login({ email, password }) {
     }
   } catch (e) { unwrap(e); }
 }
+
 
 // Medications
 export async function listMeds(userId) {
@@ -132,38 +136,46 @@ export async function deleteMed(id) {
   } catch (e) { unwrap(e); }
 }
 
-// Interactions (fallback to frontend mock if backend not ready)
+
 // In services/liveApi.js - replace the checkInteractions function
 export async function checkInteractions(drugs) {
+  // ✅ Don't call backend for single drug - need at least 2 for interactions
+  if (!drugs || drugs.length < 2) {
+    console.log('Skipping backend check - need at least 2 drugs');
+    return fallbackInteractionCheck(drugs);
+  }
+  
   try {
     if (MODE === "legacy") {
-      // ✅ Now using the actual backend endpoint
       const { data } = await client.post(PATHS.checkInteractions, { drugs });
       console.log('Backend interactions response:', data);
       
-      // Handle different response formats
-      if (Array.isArray(data)) {
-        return data; // Direct array of interactions
-      } else if (data.interactions && Array.isArray(data.interactions)) {
-        return data.interactions; // { interactions: [...] }
-      } else if (data.interactions) {
-        return [data.interactions]; // Single interaction object
+      // Handle the ACTUAL backend response format
+     // Handle the ACTUAL backend response format
+      if (data.interaction) {
+        return [{
+          pair: [data.interaction.Drug_A, data.interaction.Drug_B],
+          level: data.interaction.Level,
+          description: `Interaction between ${data.interaction.Drug_A} and ${data.interaction.Drug_B}`
+        }];
+      } else if (data.message === "No interaction found") {
+        return []; // No interactions
       }
-      return []; // No interactions found
     } else {
       const { data } = await client.post(PATHS.checkInteractions, { drugs });
       return data;
     }
   } catch (e) { 
     console.warn('Backend interaction check failed:', e.message);
-    // Fallback to frontend check using your existing DDI data
     return fallbackInteractionCheck(drugs);
   }
 }
 
-// Fallback function using your existing DDI data
+// ✅ ADD THIS FUNCTION - fallback interaction checker
 function fallbackInteractionCheck(drugs) {
-  const ddi = []; // This will use your imported ddi_subset.json
+  // You need to import your DDI data here
+  const ddi = []; // Replace with your actual ddi_subset.json import
+  
   const set = new Set((drugs||[]).map(d=>String(d).trim().toLowerCase()));
   const res = [];
   ddi.forEach(row=>{ 

@@ -10,12 +10,21 @@ export default function Dashboard(){
 
   function onChange(e){ setForm({ ...form, [e.target.name]: e.target.value }); }
 
-  async function submit(e){
-    e.preventDefault();
-    if(!currentUser){ alert('Please login first'); return; }
+ async function submit(e){
+  e.preventDefault();
+  console.log('Submit function called!');
+  if(!currentUser){ alert('Please login first'); return; }
+  try {
     const ok = await addMedication(form);
-    if(ok.ok){ setForm({ name:'', dosage:'', frequency:'once', time:'08:00', purpose:'', notes:'' }); setShowForm(false); }
+    console.log('addMedication result:', ok);
+    if(ok && ok.ok){ 
+      setForm({ name:'', dosage:'', frequency:'once', time:'08:00', purpose:'', notes:'' }); 
+      setShowForm(false); 
+    }
+  } catch (error) {
+    console.error('Submit error:', error);
   }
+}
 
   return (
     <div>

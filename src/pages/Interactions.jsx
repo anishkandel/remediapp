@@ -106,17 +106,17 @@ export default function Interactions(){
               <p className="text-gray-600">No interactions detected yet.</p>
             ) : (
               customInteractions.map((interaction, i) => (
-                <div key={i} className={`p-3 rounded-lg mt-2 border ${
-                  interaction.severity === 'high' ? 'bg-red-50 border-red-200 text-red-800' :
-                  interaction.severity === 'medium' ? 'bg-yellow-50 border-yellow-200 text-yellow-800' :
-                  'bg-blue-50 border-blue-200 text-blue-800'
-                }`}>
-                  <strong>{interaction.pair?.[0]} × {interaction.pair?.[1]}</strong>
-                  <div className="text-sm mt-1">
-                    Severity: <span className="capitalize font-semibold">{interaction.severity}</span>
-                  </div>
-                  <div className="text-sm mt-1">{interaction.note || interaction.description}</div>
-                </div>
+                          <div key={i} className={`p-3 rounded-lg mt-2 border ${
+              interaction.level === 'High' ? 'bg-red-50 border-red-200 text-red-800' :
+              interaction.level === 'Moderate' ? 'bg-yellow-50 border-yellow-200 text-yellow-800' :
+              'bg-blue-50 border-blue-200 text-blue-800'
+            }`}>
+              <strong>{interaction.pair?.[0]} × {interaction.pair?.[1]}</strong>
+              <div className="text-sm mt-1">
+                Severity: <span className="capitalize font-semibold">{interaction.level}</span> {/* CHANGED */}
+              </div>
+              <div className="text-sm mt-1">{interaction.description}</div> {/* CHANGED */}
+            </div>
               ))
             )}
           </div>

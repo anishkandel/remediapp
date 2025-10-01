@@ -70,30 +70,32 @@ export function AppProvider({ children }){
     setMeds([]);
     addNotification('Logged out', 'info');
   }
+async function addMedication(form){
+  console.log('addMedication called with:', form); // ← ADD THIS
+  if(!currentUser?.email) return { ok:false };
+  const payload = {
+  action: "create",
+  userId: currentUser.email,  // ✅ Use email as ID
+  medicationName: form.name,
+  dosage: form.dosage,
+  frequency: form.frequency === "once" ? "Once daily" : 
+             form.frequency === "twice" ? "Twice daily" :
+             form.frequency === "thrice" ? "Three times daily" : form.frequency
 
-  async function addMedication(form){
-    if(!currentUser?.id) return { ok:false };
-    const payload = {
-      userId: currentUser.id,
-      name: form.name,
-      dosage: form.dosage,
-      frequency: form.frequency,
-      startDate: form.startDate || new Date().toISOString().split('T')[0],
-      endDate: form.endDate || null,
-      purpose: form.purpose || '',
-      time: form.time || '',
-      notes: form.notes || ''
-    };
-    try{
-      const created = await selectedApi.createMed(payload);
-      setMeds(prev => [created, ...prev]);
-      addNotification(`${payload.name} added`, 'success');
-      return { ok: true };
-    }catch(e){
-      addNotification('Failed to add medication', 'error');
-      return { ok: false };
-    }
+  };
+  console.log('Sending payload:', payload); // ← ADD THIS
+  try{
+    const created = await selectedApi.createMed(payload);
+    console.log('API response:', created); // ← ADD THIS
+    setMeds(prev => [created, ...prev]);
+    addNotification(`${payload.medicationName} added`, 'success');
+    return { ok: true };
+  }catch(e){
+    console.error('addMedication error:', e); // ← ADD THIS
+    addNotification('Failed to add medication', 'error');
+    return { ok: false };
   }
+}
 
   async function removeMedication(med){
     try{
